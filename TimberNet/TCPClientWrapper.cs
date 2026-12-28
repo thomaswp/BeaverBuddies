@@ -20,6 +20,9 @@ namespace TimberNet
         public TCPClientWrapper(string address, int port) 
         {
             client = new TcpClient();
+            // Each message is two writes (its length, then its content), so Nagle's
+            // algorithm would hold the content back for a round trip
+            client.NoDelay = true;
             this.address = address;
             this.port = port;
         }
@@ -27,6 +30,8 @@ namespace TimberNet
         public TCPClientWrapper(TcpClient client)
         {
             this.client = client;
+            // See above: also needed for what the host sends
+            client.NoDelay = true;
             address = null;
             port = 0;
         }
